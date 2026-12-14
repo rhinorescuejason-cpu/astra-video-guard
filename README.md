@@ -119,6 +119,11 @@ npx skills add rhinorescuejason-cpu/astra-video-guard --skill astra-video-guard 
 - **1080×1920 Shorts / TikTok / Reels Safe-Zone Checker + Transparent PNG Export:** https://shortscutai.com/calculators/shorts-safe-zone-checker
 - **Independent Workflow Guide (GPT-6.3 Astra vs Submagic, Klap & Fliki):** https://shortscutai.com/compare/gpt-6-3-astra-vs-submagic-klap-fliki
 
+## Custom Pipelines & Support
+
+- Need **4K safe-zone overlays, 20 `.ass` caption presets, and Remotion/FFmpeg starter kits**? See the [ShortsCutAI Creator Pro Pack](https://shortscutai.com/pro-pack).
+- **Studios & Agencies:** Want a custom GPT-6.3 Astra / FFmpeg / MCP batch video workflow built for your team? Email `hello@shortscutai.com`.
+
 ## License
 
 [MIT](LICENSE)
