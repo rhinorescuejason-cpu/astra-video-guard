@@ -1,0 +1,33 @@
+{
+  "name": "astra-video-guard",
+  "version": "0.1.0",
+  "description": "Zero-dependency local FFmpeg CLI & Agent Skill for GPT-6.3 Astra video workflows: stay under the 272K input-token 2x pricing cliff, chunk analysis proxies, cut untouched masters from JSON EDLs, and run -14 LUFS + 9:16 safe-zone QC.",
+  "type": "module",
+  "bin": {
+    "astra-video-guard": "./bin/astra-video-guard.mjs"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "keywords": [
+    "gpt-6-3-astra",
+    "openai",
+    "ffmpeg",
+    "video-editing",
+    "agent-skills",
+    "codex",
+    "claude-code",
+    "edl",
+    "shorts",
+    "lufs"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/rhinorescuejason-cpu/astra-video-guard.git"
+  },
+  "homepage": "https://github.com/rhinorescuejason-cpu/astra-video-guard#readme"
+}

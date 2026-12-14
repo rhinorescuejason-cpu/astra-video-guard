@@ -1,0 +1,16 @@
+[
+  {
+    "clip_id": "clip_01_opening_hook",
+    "master_start": "00:00:01.000",
+    "master_end": "00:00:03.500",
+    "hook_line": "Why unchunked 40-minute videos double your GPT-6.3 Astra bill",
+    "recommended_action": "Extract clean opening hook from master"
+  },
+  {
+    "clip_id": "clip_02_key_takeaway",
+    "master_start": "00:00:04.000",
+    "master_end": "00:00:06.000",
+    "hook_line": "Always cut final renders from the original high-res master",
+    "recommended_action": "Keep as closing takeaway beat"
+  }
+]
