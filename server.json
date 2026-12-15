@@ -13,7 +13,7 @@
     {
       "registryType": "mcpb",
       "identifier": "https://github.com/rhinorescuejason-cpu/astra-video-guard/releases/download/v0.2.0/astra-video-guard-0.2.0.mcpb",
-      "fileSha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "fileSha256": "62a564afc20842376d8b725b31eb6a89ee35068c7492f2632eb7d16385a18fc6",
       "transport": {
         "type": "stdio"
       }
