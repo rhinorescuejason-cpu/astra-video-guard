@@ -1,10 +1,15 @@
 # astra-video-guard
 
 [![CI](https://github.com/rhinorescuejason-cpu/astra-video-guard/actions/workflows/ci.yml/badge.svg)](https://github.com/rhinorescuejason-cpu/astra-video-guard/actions/workflows/ci.yml)
+[![Glama MCP Server](https://glama.ai/mcp/servers/rhinorescuejason-cpu/astra-video-guard/badges/score.svg)](https://glama.ai/mcp/servers/rhinorescuejason-cpu/astra-video-guard)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Node.js >= 20](https://img.shields.io/badge/node-%3E%3D20-brightgreen.svg)](package.json)
 
 **Zero-dependency local FFmpeg MCP Server, CLI & Agent Skill for OpenAI GPT-6.3 Astra video workflows (`v0.2.0`).**
+
+<p align="center">
+  <img src="assets/demo-preview.svg" width="840" alt="astra-video-guard 272K token cliff comparison and 4-step local MCP pipeline" />
+</p>
 
 Keep long raw podcasts, interviews, and YouTube shoots **below GPT-6.3 Astra's 272K input-token 2x pricing cliff and ChatGPT's ~512 MB upload cap**, segment lightweight `720p` analysis proxies with exact keyframe boundaries, cut final clips directly from your **untouched high-res master** (`-n` no-clobber), audit rendered drafts for **A/V sync drift / black frames / trailing dead air**, and run **`-14 LUFS` + `9:16` safe-zone QC**—all 100% locally via **MCP (stdio)** or CLI with zero third-party npm packages and zero API keys required.
 

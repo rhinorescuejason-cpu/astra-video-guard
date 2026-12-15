@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 340" width="880" height="340">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#141417"/>
+      <stop offset="100%" stop-color="#1c1c21"/>
+    </linearGradient>
+  </defs>
+  <rect width="880" height="340" rx="18" fill="url(#bg)" stroke="#2e2e36"/>
+  <rect width="880" height="38" rx="18" fill="#232329"/>
+  <rect y="20" width="880" height="18" fill="#232329"/>
+  <circle cx="24" cy="19" r="6" fill="#ff5f56"/>
+  <circle cx="44" cy="19" r="6" fill="#ffbd2e"/>
+  <circle cx="64" cy="19" r="6" fill="#27c93f"/>
+  <text x="440" y="24" text-anchor="middle" fill="#a1a1aa" font-family="-apple-system,SF Pro Text,Inter,sans-serif" font-size="13" font-weight="600">astra-video-guard v0.2.0 — GPT-6.3 Astra 272K Token &amp; 512MB Guard (MCP + CLI)</text>
+
+  <text x="32" y="72" fill="#60a5fa" font-family="ui-monospace,SF Mono,Menlo,monospace" font-size="13">$ node ./bin/astra-video-guard.mjs probe podcast_40min.mp4 --passes 2</text>
+
+  <!-- Unchunked cliff bar -->
+  <text x="32" y="108" fill="#f87171" font-family="-apple-system,sans-serif" font-size="13" font-weight="600">Unchunked 40-min master  ·  400,000 peak input tokens  (OVER 272K 2x CLIFF — $16/1M)</text>
+  <rect x="32" y="118" width="660" height="24" rx="6" fill="#2a1d20" stroke="#7f1d1d"/>
+  <rect x="32" y="118" width="660" height="24" rx="6" fill="#ef4444" opacity="0.82"/>
+  <text x="708" y="135" fill="#fca5a5" font-family="ui-monospace,Menlo,monospace" font-size="14" font-weight="700">est. $9.84</text>
+
+  <!-- 272K cliff marker -->
+  <line x1="480" y1="95" x2="480" y2="212" stroke="#fbbf24" stroke-width="2" stroke-dasharray="5,4"/>
+  <rect x="424" y="152" width="112" height="20" rx="10" fill="#451a03" stroke="#fbbf24"/>
+  <text x="480" y="166" text-anchor="middle" fill="#fde68a" font-family="ui-monospace,Menlo,monospace" font-size="11" font-weight="700">272K 2x CLIFF</text>
+
+  <!-- Chunked safe bar -->
+  <text x="32" y="196" fill="#4ade80" font-family="-apple-system,sans-serif" font-size="13" font-weight="600">Chunked via astra-video-guard (4 × 600s 720p proxies)  ·  100,000 peak tokens ($8/1M)</text>
+  <rect x="32" y="206" width="660" height="24" rx="6" fill="#18271e" stroke="#166534"/>
+  <rect x="32" y="206" width="165" height="24" rx="6" fill="#22c55e" opacity="0.88"/>
+  <text x="212" y="223" fill="#86efac" font-family="ui-monospace,Menlo,monospace" font-size="13" font-weight="600">Saves ~$4.44 / video (~45%)</text>
+  <text x="708" y="223" fill="#86efac" font-family="ui-monospace,Menlo,monospace" font-size="14" font-weight="700">est. $5.40</text>
+
+  <!-- Pipeline pills -->
+  <rect x="32" y="258" width="186" height="54" rx="10" fill="#222229" stroke="#32323d"/>
+  <text x="48" y="280" fill="#93c5fd" font-family="ui-monospace,Menlo,monospace" font-size="12" font-weight="700">1. probe / upload-plan</text>
+  <text x="48" y="299" fill="#a1a1aa" font-family="-apple-system,sans-serif" font-size="11">272K cliff + 512MB check</text>
+
+  <rect x="236" y="258" width="186" height="54" rx="10" fill="#222229" stroke="#32323d"/>
+  <text x="252" y="280" fill="#93c5fd" font-family="ui-monospace,Menlo,monospace" font-size="12" font-weight="700">2. chunk (720p -n)</text>
+  <text x="252" y="299" fill="#a1a1aa" font-family="-apple-system,sans-serif" font-size="11">Forced keyframes + offsets</text>
+
+  <rect x="440" y="258" width="186" height="54" rx="10" fill="#222229" stroke="#32323d"/>
+  <text x="456" y="280" fill="#93c5fd" font-family="ui-monospace,Menlo,monospace" font-size="12" font-weight="700">3. cut master (-n)</text>
+  <text x="456" y="299" fill="#a1a1aa" font-family="-apple-system,sans-serif" font-size="11">Untouched 4K + -14 LUFS</text>
+
+  <rect x="644" y="258" width="204" height="54" rx="10" fill="#18271e" stroke="#22c55e"/>
+  <text x="660" y="280" fill="#4ade80" font-family="ui-monospace,Menlo,monospace" font-size="12" font-weight="700">4. av-audit &amp; qc</text>
+  <text x="660" y="299" fill="#bbf7d0" font-family="-apple-system,sans-serif" font-size="11">A/V drift, black frames, 9:16</text>
+</svg>
