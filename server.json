@@ -2,7 +2,7 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.rhinorescuejason-cpu/astra-video-guard",
   "title": "GPT-6.3 Astra Video Guard MCP",
-  "description": "Local FFmpeg MCP server & CLI for GPT-6.3 Astra 272K token cliff, 512MB upload guard, master cutting & A/V sync audit.",
+  "description": "Local FFmpeg MCP for GPT-6.3 Astra: 272K/512MB guard, proxy chunking, master cut & A/V sync audit.",
   "version": "0.2.0",
   "repository": {
     "url": "https://github.com/rhinorescuejason-cpu/astra-video-guard",
