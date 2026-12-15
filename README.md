@@ -4,9 +4,9 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Node.js >= 20](https://img.shields.io/badge/node-%3E%3D20-brightgreen.svg)](package.json)
 
-**Zero-dependency local FFmpeg CLI & Agent Skill for OpenAI GPT-6.3 Astra video workflows.**
+**Zero-dependency local FFmpeg MCP Server, CLI & Agent Skill for OpenAI GPT-6.3 Astra video workflows (`v0.2.0`).**
 
-Keep long raw podcasts, interviews, and YouTube shoots **below GPT-6.3 Astra's 272K input-token 2x pricing cliff**, segment lightweight `720p` analysis proxies with exact keyframe boundaries, cut final clips directly from your **untouched high-res master** (`-n` no-clobber), and run **`-14 LUFS` + `9:16` safe-zone QC**—all 100% locally with zero third-party npm packages and zero API keys required.
+Keep long raw podcasts, interviews, and YouTube shoots **below GPT-6.3 Astra's 272K input-token 2x pricing cliff and ChatGPT's ~512 MB upload cap**, segment lightweight `720p` analysis proxies with exact keyframe boundaries, cut final clips directly from your **untouched high-res master** (`-n` no-clobber), audit rendered drafts for **A/V sync drift / black frames / trailing dead air**, and run **`-14 LUFS` + `9:16` safe-zone QC**—all 100% locally via **MCP (stdio)** or CLI with zero third-party npm packages and zero API keys required.
 
 ---
 
@@ -17,7 +17,23 @@ OpenAI's **GPT-6.3 Astra** (released Dec 11, 2026) ingests audio and video nativ
 1. **The 272K Input-Token Cliff:** Standard API rates are `$8.00 / 1M` input tokens (`$0.40` cached) and `$40.00 / 1M` output up to `272,000` input tokens. Crossing `272K` input tokens triggers a long-context tier that **doubles input rates (`$16.00 / 1M`)** across the entire request.
 2. **Destructive / Low-Res Renders:** Cutting directly from compressed proxies ruins quality, while ad-hoc FFmpeg commands risk clobbering original masters or shipping quiet/clipped audio.
 
-`astra-video-guard` wraps the deterministic local parts in 4 clean commands (`probe`, `chunk`, `cut`, `qc`)—every command supports `--json` so **Codex (GPT-6.3 Astra), Claude Code, Cursor, and Gemini CLI** can invoke it cleanly.
+`astra-video-guard` wraps the deterministic local parts in **6 MCP tools + 6 CLI commands** (`probe`, `upload-plan`, `chunk`, `cut`, `av-audit`, `qc`)—ready for **Codex (GPT-6.3 Astra), Claude Code, Cursor, Antigravity, and Gemini CLI**.
+
+## MCP Server Setup (Claude Code / Codex / Cursor)
+
+```bash
+git clone https://github.com/rhinorescuejason-cpu/astra-video-guard.git
+claude mcp add astra-video-guard -- node /path/to/astra-video-guard/bin/astra-video-guard.mjs --mcp
+```
+
+| MCP Tool | Purpose |
+| :--- | :--- |
+| `astra_probe_budget` | Estimate 272K input-token cliff & API cost before vs after chunking |
+| `astra_upload_plan` | Check BOTH 272K token cliff and ChatGPT ~512 MB direct upload cap |
+| `astra_chunk_proxies` | Create non-destructive 720p analysis proxies + `masterOffsetSec` manifest |
+| `astra_cut_master` | Cut final high-res clips straight from master via JSON EDL (`-n` no-clobber) |
+| `astra_av_sync_audit` | Catch A/V duration drift, black frames & trailing silence for pass #2 fixes |
+| `astra_qc_video` | Verify H.264 `yuv420p`, `-14 LUFS` loudness & `9:16` safe-zone box |
 
 ---
 
@@ -82,6 +98,9 @@ Inspect one proxy chunk at a time (cap Persistent Mode to `<= 2` passes) and sav
 ```bash
 # Cut directly from untouched original master + optional -14 LUFS mastering
 node ./bin/astra-video-guard.mjs cut podcast_40min.mp4 --edl ./astra_work/edl.json --normalize-lufs --json
+
+# Audit rendered draft for A/V sync drift, black frames & trailing dead air
+node ./bin/astra-video-guard.mjs av-audit ./astra_work/clips/clip_01_opening_hook.mp4 --json
 
 # Audit H.264 yuv420p, integrated LUFS, true peak dBTP, and 9:16 safe-zone pixel box
 node ./bin/astra-video-guard.mjs qc ./astra_work/clips/clip_01_opening_hook.mp4

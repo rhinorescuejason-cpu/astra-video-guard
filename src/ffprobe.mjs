@@ -30,7 +30,7 @@ export function probeMedia(filePath) {
     [
       '-v', 'error',
       '-show_entries', 'format=duration,size,bit_rate',
-      '-show_entries', 'stream=index,codec_type,codec_name,width,height,pix_fmt,r_frame_rate,sample_rate,channels',
+      '-show_entries', 'stream=index,codec_type,codec_name,width,height,pix_fmt,r_frame_rate,sample_rate,channels,duration',
       '-of', 'json',
       filePath,
     ],
@@ -54,6 +54,7 @@ export function probeMedia(filePath) {
           height: Number(video.height || 0),
           pixFmt: video.pix_fmt || null,
           frameRate: video.r_frame_rate || null,
+          durationSeconds: video.duration ? Number(video.duration) : durationSeconds,
         }
       : null,
     audio: audio
@@ -61,6 +62,7 @@ export function probeMedia(filePath) {
           codec: audio.codec_name,
           sampleRate: Number(audio.sample_rate || 0),
           channels: Number(audio.channels || 0),
+          durationSeconds: audio.duration ? Number(audio.duration) : durationSeconds,
         }
       : null,
   };
@@ -99,4 +101,65 @@ export function measureLoudness(filePath) {
     threshold: Number(json.input_thresh),
     targetOffset: Number(json.target_offset),
   };
+}
+
+export function detectSilenceAndBlack(filePath, options = {}) {
+  const noiseDb = Number.isFinite(options.noiseDb) ? options.noiseDb : -35;
+  const minSilenceSec = Number.isFinite(options.minSilenceSec) ? options.minSilenceSec : 0.4;
+  const minBlackSec = Number.isFinite(options.minBlackSec) ? options.minBlackSec : 0.25;
+  const hasVideo = options.hasVideo !== false;
+  const hasAudio = options.hasAudio !== false;
+
+  const args = ['-hide_banner', '-i', filePath];
+  if (hasVideo) {
+    args.push('-vf', `blackdetect=d=${minBlackSec}:pix_th=0.10`);
+  } else {
+    args.push('-vn');
+  }
+  if (hasAudio) {
+    args.push('-af', `silencedetect=noise=${noiseDb}dB:d=${minSilenceSec}`);
+  } else {
+    args.push('-an');
+  }
+  args.push('-f', 'null', '-');
+
+  const res = spawnSync('ffmpeg', args, { encoding: 'utf8' });
+  if (res.error) throw res.error;
+  const stderr = String(res.stderr || '');
+
+  const silences = [];
+  let pendingStart = null;
+  for (const line of stderr.split(/\r?\n/)) {
+    const sStart = line.match(/silence_start:\s*([0-9.]+)/);
+    if (sStart) {
+      pendingStart = Number(sStart[1]);
+      continue;
+    }
+    const sEnd = line.match(/silence_end:\s*([0-9.]+)\s*\|\s*silence_duration:\s*([0-9.]+)/);
+    if (sEnd) {
+      const end = Number(sEnd[1]);
+      const duration = Number(sEnd[2]);
+      const start = pendingStart !== null ? pendingStart : Math.max(0, end - duration);
+      silences.push({
+        startSec: Number(start.toFixed(3)),
+        endSec: Number(end.toFixed(3)),
+        durationSec: Number(duration.toFixed(3)),
+      });
+      pendingStart = null;
+    }
+  }
+
+  const blackFrames = [];
+  for (const line of stderr.split(/\r?\n/)) {
+    const bMatch = line.match(/black_start:([0-9.]+)\s+black_end:([0-9.]+)\s+black_duration:([0-9.]+)/);
+    if (bMatch) {
+      blackFrames.push({
+        startSec: Number(Number(bMatch[1]).toFixed(3)),
+        endSec: Number(Number(bMatch[2]).toFixed(3)),
+        durationSec: Number(Number(bMatch[3]).toFixed(3)),
+      });
+    }
+  }
+
+  return { silences, blackFrames };
 }

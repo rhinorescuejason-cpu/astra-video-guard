@@ -1,12 +1,22 @@
-import { analyzeVideoBudget, chunkVideoToProxies, cutMasterFromEdl, qcVideo } from './pipeline.mjs';
+import {
+  analyzeVideoBudget,
+  auditAvSync,
+  chunkVideoToProxies,
+  cutMasterFromEdl,
+  planUploadSplit,
+  qcVideo,
+} from './pipeline.mjs';
 
-const HELP = `astra-video-guard v0.1.0 — Local FFmpeg budget guard & master cutter for GPT-6.3 Astra
+const HELP = `astra-video-guard v0.2.0 — Local FFmpeg MCP Server & CLI for GPT-6.3 Astra
 
 USAGE
-  astra-video-guard probe <video> [--density light|standard|high] [--passes 2] [--chunk-sec 600] [--json]
-  astra-video-guard chunk <video> [--chunk-sec 600] [--max-width 1280] [--fps 24] [--out-dir ./astra_work] [--json]
-  astra-video-guard cut   <master-video> --edl <edl.json> [--out-dir ./astra_work/clips] [--normalize-lufs] [--json]
-  astra-video-guard qc    <video> [--json]
+  astra-video-guard --mcp
+  astra-video-guard probe       <video> [--density light|standard|high] [--passes 2] [--chunk-sec 600] [--json]
+  astra-video-guard upload-plan <video> [--density light|standard|high] [--max-mb 450] [--json]
+  astra-video-guard chunk       <video> [--chunk-sec 600] [--max-width 1280] [--fps 24] [--out-dir ./astra_work] [--json]
+  astra-video-guard cut         <master-video> --edl <edl.json> [--out-dir ./astra_work/clips] [--normalize-lufs] [--json]
+  astra-video-guard av-audit    <rendered-video> [--max-drift-ms 120] [--noise-db -35] [--json]
+  astra-video-guard qc          <video> [--json]
 
 WHY THIS EXISTS
   OpenAI's GPT-6.3 Astra API charges $8/1M input tokens up to 272,000 tokens, then
@@ -126,6 +136,45 @@ export async function runCli(argv) {
           (c.video ? ` ${c.video.width}x${c.video.height} ${c.video.pixFmt}` : '') +
           (c.normalizedTo14Lufs ? ' [-14 LUFS normalized]' : '')
       );
+    }
+    return;
+  }
+
+  if (cmd === 'upload-plan') {
+    if (!target) throw new Error('Usage: astra-video-guard upload-plan <video>');
+    const res = planUploadSplit(target, {
+      density: flags.density,
+      passes: flags.passes ? Number(flags.passes) : 2,
+      maxFileSizeMb: flags['max-mb'] ? Number(flags['max-mb']) : 450,
+    });
+    if (asJson) {
+      console.log(JSON.stringify(res, null, 2));
+      return;
+    }
+    console.log(`File:   ${res.filePath} (${res.fileSizeMb} MB · limit ${res.maxFileSizeMb} MB)`);
+    console.log(
+      `Plan:   ${res.needsChunking ? `CHUNK into ${res.estimatedChunks} x ${res.recommendedChunkSeconds}s (~${res.estimatedProxyMbPerChunk} MB/proxy)` : 'OK to analyze directly (under 272K tokens & upload cap)'}`
+    );
+    for (const r of res.reasons) console.log(`  ! ${r}`);
+    return;
+  }
+
+  if (cmd === 'av-audit') {
+    if (!target) throw new Error('Usage: astra-video-guard av-audit <rendered-video>');
+    const res = auditAvSync(target, {
+      maxDriftMs: flags['max-drift-ms'] ? Number(flags['max-drift-ms']) : 120,
+      noiseDb: flags['noise-db'] ? Number(flags['noise-db']) : -35,
+    });
+    if (asJson) {
+      console.log(JSON.stringify(res, null, 2));
+      return;
+    }
+    console.log(`A/V Audit: ${res.filePath} (${res.durationSeconds}s · drift ${res.avDriftMs ?? 'n/a'}ms)`);
+    console.log(`Findings:  ${res.silences.length} silence(s) · ${res.blackFrames.length} black-frame segment(s)`);
+    if (res.issues.length) {
+      for (const issue of res.issues) console.log(`  ! ${issue}`);
+    } else {
+      console.log('Result:    PASS (no A/V drift, black frames, or trailing dead air)');
     }
     return;
   }

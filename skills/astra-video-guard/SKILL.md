@@ -1,6 +1,6 @@
 ---
 name: astra-video-guard
-description: Use the local astra-video-guard CLI (FFmpeg/FFprobe) to estimate GPT-6.3 Astra video token cost under the 272K input-token 2x cliff, chunk long raw videos into lightweight 720p proxies, cut final clips from the untouched master via JSON EDL, and run -14 LUFS + 9:16 safe-zone QC.
+description: Use the local astra-video-guard MCP Server / CLI (FFmpeg/FFprobe) to check GPT-6.3 Astra 272K token cliff & 512MB upload cap, chunk long raw videos into 720p proxies, cut final clips from untouched masters via JSON EDL, audit rendered A/V sync drift, and run -14 LUFS + 9:16 safe-zone QC.
 license: MIT
 repository: https://github.com/rhinorescuejason-cpu/astra-video-guard
 ---
@@ -43,9 +43,10 @@ Inspect one proxy chunk at a time. Map every chosen moment back to the original 
 ]
 ```
 
-### 4. Cut Directly From the High-Res Master + Run Loudness & Safe-Zone QC
+### 4. Cut Directly From the High-Res Master + Audit A/V Sync & Loudness QC
 ```bash
 node ./bin/astra-video-guard.mjs cut input_master.mp4 --edl ./astra_work/edl.json --normalize-lufs --json
+node ./bin/astra-video-guard.mjs av-audit ./astra_work/clips/clip_01.mp4 --json
 node ./bin/astra-video-guard.mjs qc ./astra_work/clips/clip_01.mp4 --json
 ```
 Confirm `pass: true` (H.264 `yuv420p`, integrated loudness near `-14 LUFS`, true peak `<= -1.0 dBTP`). For interactive visual overlay verification or a `1080x1920` transparent PNG safe-zone template, see https://shortscutai.com/calculators/shorts-safe-zone-checker.

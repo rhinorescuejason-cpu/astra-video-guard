@@ -1,0 +1,32 @@
+{
+  "manifest_version": "0.2",
+  "name": "astra-video-guard",
+  "display_name": "GPT-6.3 Astra Video Guard MCP",
+  "version": "0.2.0",
+  "description": "Local FFmpeg MCP server & CLI for GPT-6.3 Astra video workflows: 272K token cliff & 512MB upload guard, proxy chunking, lossless master cutting, A/V sync audit & -14 LUFS QC.",
+  "author": {
+    "name": "ShortsCutAI",
+    "url": "https://shortscutai.com"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/rhinorescuejason-cpu/astra-video-guard"
+  },
+  "license": "MIT",
+  "server": {
+    "type": "node",
+    "entry_point": "bin/astra-video-guard.mjs",
+    "mcp_config": {
+      "command": "node",
+      "args": ["${__dirname}/bin/astra-video-guard.mjs", "--mcp"]
+    }
+  },
+  "tools": [
+    { "name": "astra_probe_budget", "description": "Estimate GPT-6.3 Astra 272K token cliff & API cost before vs after chunking" },
+    { "name": "astra_upload_plan", "description": "Check both 272K token cliff and ChatGPT ~512MB upload cap" },
+    { "name": "astra_chunk_proxies", "description": "Segment long footage into 720p FFmpeg proxies with forced keyframes" },
+    { "name": "astra_cut_master", "description": "Cut final clips from untouched master via JSON EDL (-n no-clobber)" },
+    { "name": "astra_av_sync_audit", "description": "Detect A/V drift, black frames & trailing silence for Astra pass #2 fixes" },
+    { "name": "astra_qc_video", "description": "Verify H.264 yuv420p, -14 LUFS loudness & 9:16 safe zones" }
+  ]
+}

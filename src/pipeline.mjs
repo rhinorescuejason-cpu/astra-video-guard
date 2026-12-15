@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { estimateVideoCost, recommendChunkSeconds } from './pricing.mjs';
-import { measureLoudness, probeMedia, requireBinaries, runFfmpeg } from './ffprobe.mjs';
+import { detectSilenceAndBlack, measureLoudness, probeMedia, requireBinaries, runFfmpeg } from './ffprobe.mjs';
 
 export function formatTimestamp(totalSeconds) {
   const safe = Math.max(0, Number(totalSeconds) || 0);
@@ -305,5 +305,134 @@ export function qcVideo(filePath) {
     checks,
     warnings,
     pass: warnings.length === 0,
+  };
+}
+
+export function planUploadSplit(filePath, options = {}) {
+  requireBinaries();
+  const absInput = path.resolve(filePath);
+  if (!fs.existsSync(absInput)) throw new Error(`Input file not found: ${absInput}`);
+
+  const density = options.density || 'standard';
+  const passes = Number(options.passes || 2);
+  const maxFileSizeMb = Number(options.maxFileSizeMb || 450); // Safe margin under ChatGPT ~512MB cap
+  const proxyBitrateMbps = Number(options.proxyBitrateMbps || 1.6);
+
+  const budget = analyzeVideoBudget(absInput, { density, passes });
+  const fileSizeMb = Number((budget.media.sizeBytes / (1024 * 1024)).toFixed(2));
+  const exceedsUploadCap = fileSizeMb > maxFileSizeMb;
+
+  // Max seconds per proxy chunk to stay under both 272K token cliff and upload size cap
+  const sizeSafeProxySec = Math.max(60, Math.floor((maxFileSizeMb * 8) / proxyBitrateMbps));
+  const recommendedChunkSeconds = Math.min(budget.recommendedChunkSeconds, sizeSafeProxySec);
+  const estimatedChunks = Math.max(1, Math.ceil(budget.media.durationSeconds / recommendedChunkSeconds));
+  const estimatedProxyMbPerChunk = Number(
+    ((Math.min(budget.media.durationSeconds, recommendedChunkSeconds) * proxyBitrateMbps) / 8).toFixed(2)
+  );
+
+  const reasons = [];
+  if (budget.needsChunking) {
+    reasons.push(`Crosses GPT-6.3 Astra 272K input-token 2x pricing cliff (est. ${budget.unchunked.peakInputTokens.toLocaleString()} tok).`);
+  }
+  if (exceedsUploadCap) {
+    reasons.push(`Master file (${fileSizeMb} MB) exceeds safe direct upload ceiling (${maxFileSizeMb} MB; ChatGPT cap ~512 MB).`);
+  }
+
+  return {
+    filePath: absInput,
+    fileSizeMb,
+    maxFileSizeMb,
+    exceedsUploadCap,
+    crossesTokenCliff: budget.needsChunking,
+    needsChunking: budget.needsChunking || exceedsUploadCap,
+    recommendedChunkSeconds,
+    estimatedChunks,
+    estimatedProxyMbPerChunk,
+    reasons,
+    budget,
+  };
+}
+
+export function auditAvSync(filePath, options = {}) {
+  requireBinaries();
+  const absInput = path.resolve(filePath);
+  if (!fs.existsSync(absInput)) throw new Error(`File not found: ${absInput}`);
+
+  const maxDriftMs = Number.isFinite(options.maxDriftMs) ? options.maxDriftMs : 120;
+  const noiseDb = Number.isFinite(options.noiseDb) ? options.noiseDb : -35;
+  const minSilenceSec = Number.isFinite(options.minSilenceSec) ? options.minSilenceSec : 0.4;
+  const minBlackSec = Number.isFinite(options.minBlackSec) ? options.minBlackSec : 0.25;
+
+  const media = probeMedia(absInput);
+  const { silences, blackFrames } = detectSilenceAndBlack(absInput, {
+    noiseDb,
+    minSilenceSec,
+    minBlackSec,
+    hasVideo: Boolean(media.video),
+    hasAudio: Boolean(media.audio),
+  });
+
+  const videoDurationSec = media.video?.durationSeconds ?? null;
+  const audioDurationSec = media.audio?.durationSeconds ?? null;
+  const avDriftMs =
+    videoDurationSec !== null && audioDurationSec !== null
+      ? Math.round(Math.abs(videoDurationSec - audioDurationSec) * 1000)
+      : null;
+
+  const trailingSilence = silences.find((s) => media.durationSeconds - s.endSec <= 0.35 && s.durationSec >= 0.4) || null;
+  const issues = [];
+  const astraRevisionPrompts = [];
+
+  if (!media.video) {
+    issues.push('Missing video stream.');
+  } else if (media.video.pixFmt !== 'yuv420p') {
+    issues.push(`Pixel format is ${media.video.pixFmt} (expected yuv420p for social compatibility).`);
+    astraRevisionPrompts.push('Re-encode export with -pix_fmt yuv420p -movflags +faststart.');
+  }
+
+  if (!media.audio) {
+    issues.push('Missing audio stream.');
+  }
+
+  if (avDriftMs !== null && avDriftMs > maxDriftMs) {
+    issues.push(`Audio/Video duration drift is ${avDriftMs}ms (threshold <= ${maxDriftMs}ms).`);
+    astraRevisionPrompts.push(
+      `Resync audio/video streams (drift ${avDriftMs}ms): re-cut with frame-accurate re-encoding (-c:v libx264 -c:a aac -ar 48000) and -shortest.`
+    );
+  }
+
+  if (blackFrames.length > 0) {
+    issues.push(`Detected ${blackFrames.length} black-frame segment(s).`);
+    for (const b of blackFrames) {
+      astraRevisionPrompts.push(`Inspect & trim black frame segment at ${formatTimestamp(b.startSec)} -> ${formatTimestamp(b.endSec)} (${b.durationSec}s).`);
+    }
+  }
+
+  if (trailingSilence) {
+    issues.push(`Detected trailing dead air at ${formatTimestamp(trailingSilence.startSec)} (${trailingSilence.durationSec}s).`);
+    astraRevisionPrompts.push(`Trim trailing silence after ${formatTimestamp(trailingSilence.startSec)} so the clip ends cleanly.`);
+  }
+
+  const midSilences = silences.filter((s) => s !== trailingSilence && s.durationSec >= 0.8);
+  if (midSilences.length > 0) {
+    issues.push(`Detected ${midSilences.length} long mid-clip pause(s) >= 0.8s.`);
+    for (const s of midSilences.slice(0, 5)) {
+      astraRevisionPrompts.push(`Tighten dead-air pause at ${formatTimestamp(s.startSec)} -> ${formatTimestamp(s.endSec)} (${s.durationSec}s).`);
+    }
+  }
+
+  return {
+    filePath: absInput,
+    durationSeconds: Number(media.durationSeconds.toFixed(3)),
+    videoDurationSec: videoDurationSec !== null ? Number(videoDurationSec.toFixed(3)) : null,
+    audioDurationSec: audioDurationSec !== null ? Number(audioDurationSec.toFixed(3)) : null,
+    avDriftMs,
+    maxDriftMs,
+    silences,
+    blackFrames,
+    trailingSilence,
+    issues,
+    astraRevisionPrompts,
+    pass: issues.length === 0,
   };
 }

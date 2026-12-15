@@ -83,7 +83,24 @@ test('full end-to-end CLI pipeline on real synthetic 9:16 MP4 (probe -> chunk ->
       /Refusing to overwrite/
     );
 
-    // 6. Run qc --json on normalized vertical clip
+    // 6. Run upload-plan --json & av-audit --json & qc --json on normalized vertical clip
+    const uploadJson = JSON.parse(
+      execFileSync(process.execPath, [BIN, 'upload-plan', masterMp4, '--max-mb', '450', '--json'], {
+        encoding: 'utf8',
+      })
+    );
+    assert.equal(uploadJson.exceedsUploadCap, false);
+    assert.equal(uploadJson.needsChunking, false);
+
+    const avAuditJson = JSON.parse(
+      execFileSync(process.execPath, [BIN, 'av-audit', cutJson.clips[0].outputPath, '--json'], {
+        encoding: 'utf8',
+      })
+    );
+    assert.equal(avAuditJson.pass, true);
+    assert.ok(avAuditJson.avDriftMs <= 120);
+    assert.equal(avAuditJson.blackFrames.length, 0);
+
     const qcJson = JSON.parse(
       execFileSync(process.execPath, [BIN, 'qc', cutJson.clips[0].outputPath, '--json'], {
         encoding: 'utf8',

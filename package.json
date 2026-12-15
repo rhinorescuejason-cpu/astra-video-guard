@@ -1,7 +1,7 @@
 {
   "name": "astra-video-guard",
-  "version": "0.1.0",
-  "description": "Zero-dependency local FFmpeg CLI & Agent Skill for GPT-6.3 Astra video workflows: stay under the 272K input-token 2x pricing cliff, chunk analysis proxies, cut untouched masters from JSON EDLs, and run -14 LUFS + 9:16 safe-zone QC.",
+  "version": "0.2.0",
+  "description": "Zero-dependency local FFmpeg MCP Server, CLI & Agent Skill for GPT-6.3 Astra video workflows: stay under the 272K token 2x cliff & 512MB upload cap, chunk analysis proxies, cut untouched masters, audit A/V sync drift & run -14 LUFS + 9:16 QC.",
   "type": "module",
   "bin": {
     "astra-video-guard": "./bin/astra-video-guard.mjs"
@@ -13,6 +13,8 @@
     "node": ">=20.0.0"
   },
   "keywords": [
+    "mcp",
+    "mcp-server",
     "gpt-6-3-astra",
     "openai",
     "ffmpeg",

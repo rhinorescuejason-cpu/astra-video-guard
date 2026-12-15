@@ -1,0 +1,22 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.rhinorescuejason-cpu/astra-video-guard",
+  "title": "GPT-6.3 Astra Video Guard MCP",
+  "description": "Local FFmpeg MCP server & CLI for GPT-6.3 Astra 272K token cliff, 512MB upload guard, master cutting & A/V sync audit.",
+  "version": "0.2.0",
+  "repository": {
+    "url": "https://github.com/rhinorescuejason-cpu/astra-video-guard",
+    "source": "github"
+  },
+  "websiteUrl": "https://shortscutai.com/calculators/gpt-6-3-astra-video-cost-calculator",
+  "packages": [
+    {
+      "registryType": "mcpb",
+      "identifier": "https://github.com/rhinorescuejason-cpu/astra-video-guard/releases/download/v0.2.0/astra-video-guard-0.2.0.mcpb",
+      "fileSha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "transport": {
+        "type": "stdio"
+      }
+    }
+  ]
+}
