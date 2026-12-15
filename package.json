@@ -6,6 +6,17 @@
   "bin": {
     "astra-video-guard": "./bin/astra-video-guard.mjs"
   },
+  "files": [
+    "bin/",
+    "src/",
+    "skills/",
+    "manifest.json",
+    "LICENSE",
+    "README.md"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
   "scripts": {
     "test": "node --test test/*.test.mjs"
   },
