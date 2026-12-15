@@ -143,6 +143,12 @@ npx skills add rhinorescuejason-cpu/astra-video-guard --skill astra-video-guard 
 - Need **4K safe-zone overlays, 20 `.ass` caption presets, and Remotion/FFmpeg starter kits**? See the [ShortsCutAI Creator Pro Pack](https://shortscutai.com/pro-pack).
 - **Studios & Agencies:** Want a custom GPT-6.3 Astra / FFmpeg / MCP batch video workflow built for your team? Email `hello@shortscutai.com`.
 
+## Glama MCP Server Listing
+
+[![astra-video-guard MCP server](https://glama.ai/mcp/servers/rhinorescuejason-cpu/astra-video-guard/badges/score.svg)](https://glama.ai/mcp/servers/rhinorescuejason-cpu/astra-video-guard)
+
+Official Glama listing & inspection details: https://glama.ai/mcp/servers/rhinorescuejason-cpu/astra-video-guard
+
 ## License
 
 [MIT](LICENSE)
