@@ -1,6 +1,7 @@
 # astra-video-guard
 
 [![CI](https://github.com/rhinorescuejason-cpu/astra-video-guard/actions/workflows/ci.yml/badge.svg)](https://github.com/rhinorescuejason-cpu/astra-video-guard/actions/workflows/ci.yml)
+[![GitHub stars](https://img.shields.io/github/stars/rhinorescuejason-cpu/astra-video-guard?style=social)](https://github.com/rhinorescuejason-cpu/astra-video-guard/stargazers)
 [![Glama MCP Server](https://glama.ai/mcp/servers/rhinorescuejason-cpu/astra-video-guard/badges/score.svg)](https://glama.ai/mcp/servers/rhinorescuejason-cpu/astra-video-guard)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Node.js >= 20](https://img.shields.io/badge/node-%3E%3D20-brightgreen.svg)](package.json)
@@ -153,6 +154,10 @@ npx skills add rhinorescuejason-cpu/astra-video-guard --skill astra-video-guard 
 [![astra-video-guard MCP server](https://glama.ai/mcp/servers/rhinorescuejason-cpu/astra-video-guard/badges/score.svg)](https://glama.ai/mcp/servers/rhinorescuejason-cpu/astra-video-guard)
 
 Official Glama listing & inspection details: https://glama.ai/mcp/servers/rhinorescuejason-cpu/astra-video-guard
+
+## Support
+
+If `astra-video-guard` saved you time or tokens, please consider giving it a ⭐ on [GitHub](https://github.com/rhinorescuejason-cpu/astra-video-guard) — it helps others discover the project!
 
 ## License
 
