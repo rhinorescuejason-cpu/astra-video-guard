@@ -6,6 +6,8 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Node.js >= 20](https://img.shields.io/badge/node-%3E%3D20-brightgreen.svg)](package.json)
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-rhinorescuejason-cpu-astra-video-guard-7764496e/badge.svg)](https://www.tensorblock.co/mcp/servers/github-rhinorescuejason-cpu-astra-video-guard-7764496e)
+
 **Zero-dependency local FFmpeg MCP Server, CLI & Agent Skill for OpenAI GPT-6.3 Astra video workflows (`v0.2.0`).**
 
 <p align="center">
